@@ -2,86 +2,44 @@
 
 # Decimal Library
 
-Implementation of a decimal library in C that provides operations for working with custom decimal type numbers.
+A C library for exact base-10 arithmetic without the rounding errors of binary floating-point numbers.
 
-## Table of Contents
-- [Decimal Operations](#decimal-operations)
-- [Building the Library](#building-the-library)
-- [Using in Your Project](#using-in-your-project)
-- [Running Tests](#running-tests)
-- [Implementation Details](#implementation-details)
-  - [Decimal Structure](#decimal-structure)
-  - [Binary Representation](#binary-representation)
-  - [Value Range](#value-range)
+**Built:** July 9–August 18, 2024.
 
-## Features
+The custom `s21_decimal` type is suitable for calculations where decimal precision matters. It supports arithmetic, comparison, conversion, rounding and sign operations.
 
-### Decimal Operations
-- Arithmetic operations (addition, subtraction, multiplication, division)
-- Comparison operations
-- Type conversions (from/to int, float)
-- Rounding operations (floor, round, truncate)
-- Negate operation
+## Implementation highlights
 
-## Build and usage
+- A number uses a 96-bit integer mantissa, a sign and a scale from 0 to 28.
+- The public value fits into four 32-bit words.
+- Intermediate calculations use an internal 192-bit `big_decimal`.
+- Operands are scale-aligned before addition and comparison.
+- Division is implemented with integer operations instead of `float` or `double`.
+- Banker's rounding reduces oversized intermediate results to 96 bits.
+- Operations report overflow and invalid input through error codes.
 
-### Building the Library
+Supported range: ±79,228,162,514,264,337,593,543,950,335.
+
+## Build and test
 
 ```bash
-make s21_decimal.a
-```
-
-### Using
-
-1. Include the header file:
-```c
-#include "s21_decimal.h"
-```
-
-2. Compile your project with the library:
-```bash
-gcc your_file.c s21_decimal.a -o your_program
-```
-
-## Testing
-
-The project includes unit tests written using the check library.
-
-### Running Tests
-
-```bash
+make
 make test
-```
-
-For test coverage report:
-```bash
 make gcov_report
 ```
 
-## Implementation Details
+Use the library from the project root:
 
-### Decimal Structure
-
-The decimal type is implemented as a structure containing a four-element array of 32-bit integers:
 ```c
-typedef struct {
-    int bits[4];
-} s21_decimal;
+#include "decimal/s21_decimal.h"
 ```
 
-### Binary Representation
+```bash
+gcc example.c s21_decimal.a -I. -o example
+```
 
-- bits[0-2]: Store the 96-bit mantissa (low, middle, and high bits)
-- bits[3]: Contains service information
-  - Bits 0-15: Unused (must be zero)
-  - Bits 16-23: Scale factor (power of 10)
-  - Bits 24-30: Unused (must be zero)
-  - Bit 31: Sign (0 for positive, 1 for negative)
+Tests use Check; test cases are generated from `test/in` with `checkmk`.
 
-### Value Range
+## License
 
-Supports numbers from:
-- Minimum: -79,228,162,514,264,337,593,543,950,335
-- Maximum: +79,228,162,514,264,337,593,543,950,335
-
-With decimal places controlled by the scale factor (up to 28 decimal places).
+Apache License 2.0. See [LICENSE](LICENSE).
